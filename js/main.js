@@ -18,14 +18,25 @@ Desde el panel de administración`,
   },
 ];
 
-// Antes (usa localStorage):
-function loadSongs() { ... }
+let songs = [];
+let editingId = null;
 
-// Después (carga desde el archivo):
 async function loadSongs() {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) {
+    try { return JSON.parse(stored); }
+    catch { /* fall through */ }
+  }
+  return await fetchSongs();
+}
+
+async function fetchSongs() {
   try {
     const res = await fetch('canciones.json');
-    return await res.json();
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return data;
   } catch {
     return defaultSongs;
   }
@@ -34,9 +45,6 @@ async function loadSongs() {
 function saveSongs(songs) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
 }
-
-let songs = loadSongs();
-let editingId = null;
 
 /* DOM refs */
 const passwordOverlay = document.getElementById('passwordOverlay');
@@ -349,4 +357,7 @@ function escapeHtml(text) {
 }
 
 /* Init */
-renderSongList();
+(async () => {
+  songs = await loadSongs();
+  renderSongList();
+})();
