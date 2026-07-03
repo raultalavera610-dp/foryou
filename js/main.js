@@ -18,14 +18,17 @@ Desde el panel de administración`,
   },
 ];
 
-function loadSongs() {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored) {
-    try { return JSON.parse(stored); }
-    catch { return defaultSongs; }
+// Antes (usa localStorage):
+function loadSongs() { ... }
+
+// Después (carga desde el archivo):
+async function loadSongs() {
+  try {
+    const res = await fetch('canciones.json');
+    return await res.json();
+  } catch {
+    return defaultSongs;
   }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultSongs));
-  return defaultSongs;
 }
 
 function saveSongs(songs) {
