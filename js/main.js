@@ -8,13 +8,9 @@ const defaultSongs = [
     title: 'Canción de ejemplo',
     artist: 'Artista',
     lyrics: `Esta es una canción de ejemplo
-Así se verá tu letra
+Así se verá
 
-Cada línea aparece con efecto fade
-Una por una
-
-Puedes editarla o eliminarla
-Desde el panel de administración`,
+Cada línea aparece con efecto fade`,
   },
 ];
 
