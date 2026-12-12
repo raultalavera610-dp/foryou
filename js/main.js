@@ -1,40 +1,55 @@
 const PASSWORD = '012709';
 const ADMIN_PASSWORD = 'raul97588';
 const STORAGE_KEY = 'misCanciones';
+const VERSION_KEY = 'misCancionesVersion';
 
-const defaultSongs = [
-  {
-    id: 1,
-    title: 'Canción de ejemplo',
-    artist: 'Artista',
-    lyrics: `Esta es una canción de ejemplo
-Así se verá
+// Cambia esta versión cada vez que publiques un canciones.json nuevo
+// para que todos los visitantes vean los cambios automáticamente.
+const DATA_VERSION = '20261212-1';
 
-Cada línea aparece con efecto fade`,
-  },
-];
 
 let songs = [];
 let editingId = null;
 
 async function loadSongs() {
+  const storedVersion = localStorage.getItem(VERSION_KEY);
   const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored) {
+
+  // La versión guardada coincide: usamos localStorage (incluye cambios del panel admin)
+  if (storedVersion === DATA_VERSION && stored) {
     try { return JSON.parse(stored); }
-    catch { /* fall through */ }
+    catch { /* localStorage inválido: se recarga desde el JSON */ }
   }
-  return await fetchSongs();
+
+  const data = await fetchSongs();
+
+  // Si no se pudo leer el JSON, conservamos lo que ya tenía el navegador
+  if (data === null) {
+    if (stored) {
+      try { return JSON.parse(stored); }
+      catch { /* sin datos válidos: se devuelve una lista vacía */ }
+    }
+    return [];
+  }
+
+  // Respaldamos los cambios del panel admin antes de reemplazarlos
+  if (stored && storedVersion !== DATA_VERSION) {
+    localStorage.setItem(`misCancionesBackup_${storedVersion || 'inicial'}`, stored);
+  }
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  localStorage.setItem(VERSION_KEY, DATA_VERSION);
+  return data;
 }
 
 async function fetchSongs() {
   try {
-    const res = await fetch('canciones.json');
+    // El parámetro de versión evita que el navegador sirva un JSON viejo en caché
+    const res = await fetch(`canciones.json?v=${DATA_VERSION}`);
     if (!res.ok) throw new Error();
-    const data = await res.json();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    return data;
+    return await res.json();
   } catch {
-    return defaultSongs;
+    return null;
   }
 }
 

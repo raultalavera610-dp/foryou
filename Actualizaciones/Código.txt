@@ -1,0 +1,4 @@
+cd C:\"Open code"\portafolio
+git add .
+git commit -m "Actualización: Se agregaron nuevas canciones"
+git push origin main
