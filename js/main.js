@@ -2,17 +2,6 @@ const PASSWORD = '012709';
 const ADMIN_PASSWORD = 'raul97588';
 const STORAGE_KEY = 'misCanciones';
 
-const defaultSongs = [
-  {
-    id: 1,
-    title: 'Canción de ejemplo',
-    artist: 'Artista',
-    lyrics: `Esta es una canción de ejemplo
-Así se verá
-
-Cada línea aparece con efecto fade`,
-  },
-];
 
 let songs = [];
 let editingId = null;
